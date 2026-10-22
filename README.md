@@ -103,12 +103,12 @@ flowchart TD
 
     %% Storage & Registries
     RAG <-->|Vector Retrieval| Qdrant
-    MLInference -.->|Pull Registered Models (planned)| MLflow
+    MLInference -.->|"Pull Registered Models (planned)"| MLflow
 
     %% OTLP Spans & Metrics
-    Gateway -.->|OTLP export (planned)| OTel
-    RAG -.->|OTLP export (planned)| OTel
-    MLInference -.->|OTLP export (planned)| OTel
+    Gateway -.->|"OTLP export (planned)"| OTel
+    RAG -.->|"OTLP export (planned)"| OTel
+    MLInference -.->|"OTLP export (planned)"| OTel
 
     %% Observability Fan-out
     OTel --> Prometheus
