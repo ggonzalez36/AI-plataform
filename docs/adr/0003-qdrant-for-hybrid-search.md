@@ -19,5 +19,5 @@ We select **Qdrant** as the primary vector search database.
 ## Consequences
 ### Positive
 - **Native Hybrid Search**: Single query can combine dense embeddings with sparse lexical tokens (BM25-like) natively on the server side.
-- **Payload-Based Filtering**: Rich JSON payloads can be indexed and filtered in sub-milliseconds without table joins.
+- **Payload-Based Filtering**: Rich JSON payloads can be indexed and filtered efficiently without table joins.
 - **Local & Production Parity**: Runs identical containerized engines in local `docker-compose.yml` and distributed Kubernetes StatefulSets.

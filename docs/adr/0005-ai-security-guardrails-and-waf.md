@@ -24,7 +24,7 @@ We implement a multi-layered **Defense-in-Depth AI Cybersecurity Architecture**:
 ### 3. Data Loss Prevention & PII Masking (DLP)
 - **Dual-Phase Sanitization**:
   - *Ingestion Phase*: Strips and redacts sensitive PII before text is vectorized or persisted in Qdrant.
-  - *Egress Phase*: Post-synthesis sanitizer guarantees no synthesized LLM answers leak unmasked secrets.
+  - *Egress Phase*: Post-synthesis sanitizer re-applies the same patterns to answers to reduce the risk of leaking unmasked secrets (pattern-based, not a guarantee).
 - **Luhn Algorithm Verification**: Validates potential 13-19 digit card numbers to avoid false positives and mask real PANs with `[REDACTED_CREDIT_CARD]`.
 - **Token Redaction**: Detects SSNs, API tokens (`sk-*`, `ghp_*`, `Bearer`), corporate emails, and phone numbers.
 
@@ -36,7 +36,7 @@ We implement a multi-layered **Defense-in-Depth AI Cybersecurity Architecture**:
 ### Positive
 - Prevents proprietary knowledge leakage and jailbreak manipulation.
 - Ensures compliance with privacy standards (GDPR, PCI-DSS, SOX, HIPAA).
-- Negligible computational overhead (<1.5ms per request).
+- Low computational overhead expected (regex-based checks; not benchmarked in this repository).
 
 ### Negative / Trade-offs
 - Security regex rules require regular maintenance as novel jailbreak taxonomies emerge.

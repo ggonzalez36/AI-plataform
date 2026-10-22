@@ -19,6 +19,6 @@ We standardize the real-time inference microservice on **ONNX Runtime**. Models 
 
 ## Consequences
 ### Positive
-- **Dramatic Latency Reduction**: Inference times typically drop to <5ms on standard CPU pods.
+- **Lower Latency (expected)**: ONNX Runtime typically reduces CPU inference latency compared with running the training framework directly; this has not been benchmarked in this repository.
 - **Slim Containers**: Removes heavy training libraries from the runtime image, reducing image size by ~80%.
 - **Portability**: The same model graph can execute on CPU, Intel OpenVINO, or NVIDIA CUDA without altering the scoring code.

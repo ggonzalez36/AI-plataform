@@ -4,7 +4,7 @@
 **Accepted**
 
 ## Context
-When architecting an enterprise-grade AI and ML system, engineering teams often face the dilemma of choosing between **multi-repo** (separate repositories for Gateway, RAG, MLOps, IaC, and Monitoring) versus a **modular monorepo**.
+When architecting an AI and ML system made of several services, engineering teams often face the dilemma of choosing between **multi-repo** (separate repositories for Gateway, RAG, MLOps, IaC, and Monitoring) versus a **modular monorepo**.
 
 While multi-repo creates hard isolation, it introduces severe friction:
 - Disjointed CI/CD workflows and version drifting between edge gateways and downstream microservices.
