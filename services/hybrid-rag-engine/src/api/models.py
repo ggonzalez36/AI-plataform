@@ -29,6 +29,19 @@ class DocumentMatch(BaseModel):
     title: str
     snippet: str
     category: str
+    page: Optional[int] = None
+
+class DocumentUploadResponse(BaseModel):
+    document_id: str
+    title: str
+    chunks: int
+    pages: int
+    redactions: Dict[str, int]
+
+class Citation(BaseModel):
+    title: str
+    page: Optional[int] = None
+    match_id: str
 
 class EvaluationMetrics(BaseModel):
     faithfulness: float = Field(..., description="Fact grounding score [0, 1]")
@@ -39,6 +52,9 @@ class DocumentQueryResponse(BaseModel):
     query: str
     matches: List[DocumentMatch]
     synthesized_answer: str
+    answered: bool
+    answer_mode: str = Field(..., description="llm or extractive")
+    citations: List[Citation]
     retrieval_strategy: str = "Hybrid (Dense HNSW + Sparse BM25 with RRF Fusion)"
     latency_ms: float
     collection: str

@@ -1,0 +1,18 @@
+[
+  {"question": "What is the collision deductible?", "source": "auto_policy.md", "expected": "500 USD"},
+  {"question": "How much does rental reimbursement pay per day?", "source": "auto_policy.md", "expected": "40 USD per day"},
+  {"question": "Does the auto policy cover racing?", "source": "auto_policy.md", "expected": "does not cover racing"},
+  {"question": "How soon must an accident be reported?", "source": "auto_policy.md", "expected": "72 hours"},
+  {"question": "When is a police report required?", "source": "auto_policy.md", "expected": "someone is injured"},
+  {"question": "When are approved claims paid?", "source": "claims_handbook.md", "expected": "10 business days"},
+  {"question": "How long do I have to appeal a denied claim?", "source": "claims_handbook.md", "expected": "60 days"},
+  {"question": "Which claims go to the fraud review team?", "source": "claims_handbook.md", "expected": "25,000 USD"},
+  {"question": "What is the jewelry sublimit?", "source": "home_policy.pdf", "page": 1, "expected": "1,500 USD"},
+  {"question": "What is the deductible for a pipe burst?", "source": "home_policy.pdf", "page": 2, "expected": "1,000 USD"},
+  {"question": "Is flood damage covered by the homeowners policy?", "source": "home_policy.pdf", "page": 2, "expected": "separate flood policy"},
+  {"question": "If my car is being fixed, can I get a temporary replacement?", "source": "auto_policy.md", "expected": "40 USD per day"},
+  {"question": "What is the life insurance death benefit?", "source": null},
+  {"question": "Who is the chief executive of the insurer?", "source": null},
+  {"question": "Does the plan include dental cleaning?", "source": null},
+  {"question": "What is the deductible for earthquake damage?", "source": null}
+]

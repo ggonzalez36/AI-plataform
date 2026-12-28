@@ -10,11 +10,15 @@ RUN pip install --no-cache-dir \
     fastapi==0.110.0 \
     uvicorn==0.28.0 \
     pydantic==2.6.4 \
-    qdrant-client==1.8.2 \
+    qdrant-client==1.12.1 \
+    python-multipart==0.0.20 \
+    pypdf==5.1.0 \
+    python-docx==1.1.2 \
     prometheus-client==0.20.0 \
     httpx==0.27.0
 
 COPY src/ /app/src/
+COPY samples/ /app/samples/
 
 EXPOSE 8001
 

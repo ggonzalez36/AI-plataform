@@ -43,6 +43,11 @@ services:
       - PORT=8001
       - QDRANT_HOST=qdrant
       - QDRANT_PORT=6333
+      - DOCUMENTS_DIR=/app/samples/insurance
+      # Optional: set these in your shell to get answers written by an LLM
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.openai.com/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-}
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
     depends_on:
       qdrant:
@@ -89,7 +94,7 @@ services:
       - platform-network
 
   qdrant:
-    image: qdrant/qdrant:v1.9.0
+    image: qdrant/qdrant:v1.12.4
     container_name: enterprise-qdrant
     ports:
       - "6333:6333"
