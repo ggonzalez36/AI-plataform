@@ -2,7 +2,7 @@ import logging
 import uuid
 import math
 from typing import List, Dict, Any, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from src.config import config
 from src.core.embeddings import embedding_engine
@@ -37,6 +37,14 @@ SEED_DOCUMENTS = [
     },
 ]
 
+def to_point_id(doc_id: str) -> str:
+    """Qdrant only accepts UUIDs (or integers) as ids, so other ids map to a stable UUID."""
+    try:
+        return str(uuid.UUID(doc_id))
+    except ValueError:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, doc_id))
+
+
 class QdrantStore:
     def __init__(self):
         self.client = None
@@ -59,7 +67,7 @@ class QdrantStore:
                 "dense": dense,
                 "sparse_indices": indices,
                 "sparse_values": values,
-                "created_at": datetime.utcnow().isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat(),
             }
 
     def try_connect(self) -> bool:
@@ -113,7 +121,7 @@ class QdrantStore:
                 )
                 self._seed_qdrant()
         except Exception as e:
-            logger.error("Failed to configure Qdrant collection: %v", e)
+            logger.error("Failed to configure Qdrant collection: %s", e)
 
     def _seed_qdrant(self):
         """Populates initial seed documents into Qdrant"""
@@ -132,11 +140,12 @@ class QdrantStore:
         sparse_indices, sparse_values = embedding_engine.generate_sparse(content)
 
         payload = {
+            "doc_id": point_id,
             "title": title,
             "snippet": content,
             "category": category,
             "metadata": metadata or {},
-            "ingested_at": datetime.utcnow().isoformat(),
+            "ingested_at": datetime.now(timezone.utc).isoformat(),
         }
 
         # Store in in-memory fallback
@@ -145,6 +154,7 @@ class QdrantStore:
             "title": title,
             "snippet": content,
             "category": category,
+            "metadata": payload["metadata"],
             "dense": dense_vec,
             "sparse_indices": sparse_indices,
             "sparse_values": sparse_values,
@@ -156,7 +166,7 @@ class QdrantStore:
             try:
                 from qdrant_client.http import models as qmodels
                 point = qmodels.PointStruct(
-                    id=point_id,
+                    id=to_point_id(point_id),
                     vector={
                         "dense": dense_vec,
                         "sparse": qmodels.SparseVector(
@@ -204,49 +214,32 @@ class QdrantStore:
                         ]
                     )
 
-                # Dense Search
-                dense_hits = self.client.search(
-                    collection_name=self.collection_name,
-                    query_vector=("dense", query_dense),
-                    query_filter=filter_condition,
-                    limit=top_k * 2,
-                )
-                dense_ranked = [
-                    {
-                        "id": hit.id,
-                        "score": hit.score,
-                        "title": hit.payload.get("title", ""),
-                        "snippet": hit.payload.get("snippet", ""),
-                        "category": hit.payload.get("category", ""),
-                    }
-                    for hit in dense_hits
-                ]
-
-                # Sparse Search
-                sparse_ranked = []
-                if sparse_indices:
-                    sparse_hits = self.client.search(
+                def run_query(vector, using):
+                    hits = self.client.query_points(
                         collection_name=self.collection_name,
-                        query_vector=qmodels.NamedSparseVector(
-                            name="sparse",
-                            vector=qmodels.SparseVector(
-                                indices=sparse_indices,
-                                values=sparse_values,
-                            ),
-                        ),
+                        query=vector,
+                        using=using,
                         query_filter=filter_condition,
                         limit=top_k * 2,
-                    )
-                    sparse_ranked = [
+                    ).points
+                    return [
                         {
-                            "id": hit.id,
+                            "id": hit.payload.get("doc_id", hit.id),
                             "score": hit.score,
                             "title": hit.payload.get("title", ""),
                             "snippet": hit.payload.get("snippet", ""),
                             "category": hit.payload.get("category", ""),
+                            "metadata": hit.payload.get("metadata") or {},
                         }
-                        for hit in sparse_hits
+                        for hit in hits
                     ]
+
+                dense_ranked = run_query(query_dense, "dense")
+                sparse_ranked = []
+                if sparse_indices:
+                    sparse_ranked = run_query(
+                        qmodels.SparseVector(indices=sparse_indices, values=sparse_values), "sparse"
+                    )
 
                 # Fuse and Re-rank
                 fused = reranker.reciprocal_rank_fusion(
@@ -293,6 +286,7 @@ class QdrantStore:
                 "title": doc["title"],
                 "snippet": doc["snippet"],
                 "category": doc["category"],
+                "metadata": doc.get("metadata", {}),
             })
 
             # Sparse dot product
@@ -311,6 +305,7 @@ class QdrantStore:
                 "title": doc["title"],
                 "snippet": doc["snippet"],
                 "category": doc["category"],
+                "metadata": doc.get("metadata", {}),
             })
 
         dense_candidates.sort(key=lambda x: x["score"], reverse=True)
@@ -325,6 +320,10 @@ class QdrantStore:
         )
 
         return reranker.cross_encoder_rerank(raw_query, fused, top_k=top_k)
+
+    def titles(self) -> List[str]:
+        """Titles indexed by this process, without repeating a document's chunks"""
+        return sorted({doc["title"] for doc in self._memory_store.values()})
 
     def count(self) -> int:
         return len(self._memory_store)
